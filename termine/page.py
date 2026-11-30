@@ -5,6 +5,7 @@ from html import escape
 from string import Template
 
 from termine.clean import clean, short_description
+from termine.icons import SNOWFLAKE, christmas_season, icon_for, svg
 from termine.parse import Event
 
 WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
@@ -51,6 +52,14 @@ header {
   flex: none;
 }
 header img { height: 136px; width: auto; }
+/* Snowflakes next to the heading in the Christmas season. */
+.snow {
+  position: relative;
+  width: 340px;
+  height: 136px;
+  flex: none;
+}
+.snow svg { position: absolute; }
 h1 {
   margin: 0;
   font-family: var(--display);
@@ -77,6 +86,13 @@ li {
   border-bottom: 4px solid var(--blue);
 }
 li:last-child { border-bottom: none; }
+/* Holiday events get a colourful icon at the right end of the row. */
+li.has-icon { grid-template-columns: 250px 190px 1fr 112px; }
+.icon {
+  justify-self: end;
+  width: 76px;
+  height: 76px;
+}
 .when, .time {
   font-family: var(--display);
   font-size: 80px;
@@ -131,7 +147,7 @@ footer {
 </head>
 <body>
 <div class="frame">
-  <header>$crest<h1>Termine</h1></header>
+  <header>$crest<h1>Termine</h1>$snow</header>
   <ol>
 $rows
   </ol>
@@ -149,11 +165,27 @@ def _row(event: Event) -> str:
     title = clean(event.title)
     description = short_description(clean(event.description), title, start.date())
     desc = f'<span class="desc">{escape(description)}</span>' if description else ""
+    shapes = icon_for(event)
+    css_class = ' class="has-icon"' if shapes else ""
+    icon = svg(shapes, "icon") if shapes else ""
     return (
-        f'    <li><span class="when">{when}</span>'
+        f'    <li{css_class}><span class="when">{when}</span>'
         f'<span class="time">{time}</span>'
-        f'<span class="text"><span class="title">{escape(title)}</span>{desc}</span></li>'
+        f'<span class="text"><span class="title">{escape(title)}</span>{desc}</span>{icon}</li>'
     )
+
+
+# (left, top, size) in px inside the .snow box.
+SNOWFLAKES = [(24, 6, 70), (122, 66, 46), (186, 14, 56), (276, 72, 34)]
+
+
+def _snow(now: datetime) -> str:
+    if not christmas_season(now):
+        return ""
+    flakes = "".join(
+        svg(SNOWFLAKE, "flake", f"left: {x}px; top: {y}px; width: {size}px; height: {size}px")
+        for x, y, size in SNOWFLAKES)
+    return f'<div class="snow">{flakes}</div>'
 
 
 def render_html(events: list[Event], now: datetime, fonts_css: str = "",
@@ -162,4 +194,5 @@ def render_html(events: list[Event], now: datetime, fonts_css: str = "",
         '    <li class="empty">Zurzeit keine Termine</li>'
     crest = f'<img src="{escape(crest_src)}" alt="">' if crest_src else ""
     stand = f"{WEEKDAYS[now.weekday()]} {now:%d.%m.%Y, %H:%M}"
-    return PAGE.substitute(fonts_css=fonts_css, crest=crest, rows=rows, stand=stand)
+    return PAGE.substitute(fonts_css=fonts_css, crest=crest, rows=rows, stand=stand,
+                           snow=_snow(now))

@@ -88,6 +88,21 @@ class RenderHtmlTest(unittest.TestCase):
         for prop in ("white-space: nowrap", "overflow: hidden", "text-overflow: ellipsis"):
             self.assertIn(prop, rule)
 
+    def test_holiday_event_gets_icon_at_end_of_row(self):
+        html = render_html([Event(datetime(2026, 12, 11, 20), True, "Weihnachtsfeier 2026: Monster-DYP")], NOW)
+        self.assertRegex(html, r'<li class="has-icon">.*</span><svg class="icon"[^>]*>.*</svg></li>')
+
+    def test_ordinary_event_has_no_icon(self):
+        html = render_html([FIRST], NOW)
+        self.assertNotIn('class="has-icon"', html)
+        self.assertNotIn("<svg", html)
+
+    def test_snowflakes_next_to_heading_only_in_christmas_season(self):
+        self.assertNotIn('class="snow"', render_html([FIRST], datetime(2026, 11, 30, 18)))
+        self.assertRegex(render_html([FIRST], datetime(2026, 12, 1, 6)),
+                         r'<h1>Termine</h1><div class="snow"><svg class="flake"')
+        self.assertNotIn('class="snow"', render_html([FIRST], datetime(2026, 12, 27, 6)))
+
 
 if __name__ == "__main__":
     unittest.main()
