@@ -76,7 +76,7 @@ ol {
   margin: 40px 0 0;
   padding: 0;
   display: grid;
-  grid-template-rows: repeat(8, 1fr);
+  grid-template-rows: repeat($slots, 1fr);
 }
 li {
   display: grid;
@@ -86,9 +86,12 @@ li {
   border-bottom: 4px solid var(--blue);
 }
 li:last-child { border-bottom: none; }
-/* Holiday events get a colourful icon on both sides of the text, which is
-   centred between them. */
-li.has-icon { grid-template-columns: 250px 190px 112px 1fr 112px; }
+/* Holiday events get a double-height row with a colourful icon on both sides
+   of the text, which is centred between them. */
+li.has-icon {
+  grid-row: span 2;
+  grid-template-columns: 250px 190px 112px 1fr 112px;
+}
 li.has-icon .text { text-align: center; }
 .icon {
   width: 76px;
@@ -192,11 +195,25 @@ def _snow(now: datetime) -> str:
     return f'<div class="snow">{flakes}</div>'
 
 
+SLOTS = 8  # the list has room for this many normal rows
+
+
+def fit(events: list[Event]) -> list[Event]:
+    """The first events that fit into the list: holiday rows take two slots."""
+    shown, used = [], 0
+    for event in events:
+        used += 2 if icon_for(event) else 1
+        if used > SLOTS:
+            break
+        shown.append(event)
+    return shown
+
+
 def render_html(events: list[Event], now: datetime, fonts_css: str = "",
                 crest_src: str | None = None) -> str:
-    rows = "\n".join(_row(e) for e in events) or \
+    rows = "\n".join(_row(e) for e in fit(events)) or \
         '    <li class="empty">Zurzeit keine Termine</li>'
     crest = f'<img src="{escape(crest_src)}" alt="">' if crest_src else ""
     stand = f"{WEEKDAYS[now.weekday()]} {now:%d.%m.%Y, %H:%M}"
     return PAGE.substitute(fonts_css=fonts_css, crest=crest, rows=rows, stand=stand,
-                           snow=_snow(now))
+                           snow=_snow(now), slots=SLOTS)

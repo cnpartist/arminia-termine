@@ -2,7 +2,7 @@ import re
 import unittest
 from datetime import datetime
 
-from termine.page import render_html
+from termine.page import fit, render_html
 from termine.parse import Event
 
 NOW = datetime(2026, 11, 2, 23, 45)
@@ -94,6 +94,20 @@ class RenderHtmlTest(unittest.TestCase):
                                r'<span class="text">.*</span><svg class="icon right"[^>]*>.*</svg></li>')
         rule = re.search(r"li\.has-icon \.text\s*\{([^}]*)\}", html).group(1)
         self.assertIn("text-align: center", rule)
+
+    def test_holiday_row_is_twice_as_high(self):
+        html = render_html([FIRST], NOW)
+        rule = re.search(r"li\.has-icon\s*\{([^}]*)\}", html).group(1)
+        self.assertIn("grid-row: span 2", rule)
+        self.assertIn("grid-template-rows: repeat(8, 1fr)", html)
+
+    def test_holiday_rows_take_two_of_the_eight_slots(self):
+        plain = [Event(datetime(2026, 12, d, 20), True, f"DYP {d}") for d in range(1, 9)]
+        party = Event(datetime(2026, 12, 3, 20), True, "Weihnachtsfeier")
+        self.assertEqual(fit(plain), plain)
+        self.assertEqual(fit(plain[:2] + [party] + plain[2:]), plain[:2] + [party] + plain[2:6])
+        # A holiday that doesn't fit at the end ends the list: no later event jumps in.
+        self.assertEqual(fit(plain[:7] + [party] + plain[7:]), plain[:7])
 
     def test_ordinary_event_has_no_icon(self):
         html = render_html([FIRST], NOW)
