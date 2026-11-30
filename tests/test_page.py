@@ -88,9 +88,12 @@ class RenderHtmlTest(unittest.TestCase):
         for prop in ("white-space: nowrap", "overflow: hidden", "text-overflow: ellipsis"):
             self.assertIn(prop, rule)
 
-    def test_holiday_event_gets_icon_at_end_of_row(self):
+    def test_holiday_event_gets_icon_on_both_sides_of_centred_text(self):
         html = render_html([Event(datetime(2026, 12, 11, 20), True, "Weihnachtsfeier 2026: Monster-DYP")], NOW)
-        self.assertRegex(html, r'<li class="has-icon">.*</span><svg class="icon"[^>]*>.*</svg></li>')
+        self.assertRegex(html, r'<li class="has-icon">.*<svg class="icon left"[^>]*>.*</svg>'
+                               r'<span class="text">.*</span><svg class="icon right"[^>]*>.*</svg></li>')
+        rule = re.search(r"li\.has-icon \.text\s*\{([^}]*)\}", html).group(1)
+        self.assertIn("text-align: center", rule)
 
     def test_ordinary_event_has_no_icon(self):
         html = render_html([FIRST], NOW)

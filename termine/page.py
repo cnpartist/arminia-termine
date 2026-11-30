@@ -86,13 +86,16 @@ li {
   border-bottom: 4px solid var(--blue);
 }
 li:last-child { border-bottom: none; }
-/* Holiday events get a colourful icon at the right end of the row. */
-li.has-icon { grid-template-columns: 250px 190px 1fr 112px; }
+/* Holiday events get a colourful icon on both sides of the text, which is
+   centred between them. */
+li.has-icon { grid-template-columns: 250px 190px 112px 1fr 112px; }
+li.has-icon .text { text-align: center; }
 .icon {
-  justify-self: end;
   width: 76px;
   height: 76px;
 }
+.icon.left { justify-self: start; }
+.icon.right { justify-self: end; }
 .when, .time {
   font-family: var(--display);
   font-size: 80px;
@@ -167,11 +170,12 @@ def _row(event: Event) -> str:
     desc = f'<span class="desc">{escape(description)}</span>' if description else ""
     shapes = icon_for(event)
     css_class = ' class="has-icon"' if shapes else ""
-    icon = svg(shapes, "icon") if shapes else ""
+    left = svg(shapes, "icon left") if shapes else ""
+    right = svg(shapes, "icon right") if shapes else ""
     return (
         f'    <li{css_class}><span class="when">{when}</span>'
         f'<span class="time">{time}</span>'
-        f'<span class="text"><span class="title">{escape(title)}</span>{desc}</span>{icon}</li>'
+        f'{left}<span class="text"><span class="title">{escape(title)}</span>{desc}</span>{right}</li>'
     )
 
 

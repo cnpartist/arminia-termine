@@ -11,8 +11,8 @@ club PC, so the dates show whenever no window covers the screen.
 
 The image is rebuilt by GitHub Actions every day at 6:00 and 18:00 (German
 time), on every push, and from the Actions tab ("Run workflow"). Events that
-have already started are left out. Holiday events get a colourful icon at the
-end of their row (see below), and from 1 to 26 December snowflakes sit next to
+have already started are left out. Holiday events get a colourful icon on both
+sides of their text, which is centred between them (see below), and from 1 to 26 December snowflakes sit next to
 the heading. If arminia.de is down or its page layout
 changes, the build fails, the last good image stays online, and GitHub emails
 the repo owner.
